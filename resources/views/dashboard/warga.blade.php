@@ -323,13 +323,17 @@
                 <div class="lg:col-span-5 space-y-5">
 
                     <!-- Kartu Hasil Kelayakan Bansos RT -->
+                    @php
+                        $kuotaUtama = $sawData['kuotaUtama'] ?? 10;
+                        $batasCadangan = $sawData['batasCadangan'] ?? 15;
+                    @endphp
                     <div
                         class="bg-gradient-to-br from-indigo-900 via-indigo-950 to-slate-900 text-white rounded-3xl p-6 sm:p-7 shadow-xl space-y-5">
                         <div class="flex items-center justify-between">
                             <span
-                                class="px-3 py-1 rounded-full text-xs font-black uppercase {{ ($userRank && $userRank['rank'] <= 10) ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/40' : (($userRank && $userRank['rank'] <= 15) ? 'bg-amber-500/20 text-amber-300 border border-amber-400/40' : 'bg-slate-700 text-slate-300') }}">
+                                class="px-3 py-1 rounded-full text-xs font-black uppercase {{ ($userRank && $userRank['rank'] <= $kuotaUtama) ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/40' : (($userRank && $userRank['rank'] <= $batasCadangan) ? 'bg-amber-500/20 text-amber-300 border border-amber-400/40' : 'bg-slate-700 text-slate-300') }}">
                                 @if($userRank)
-                                    {{ $userRank['rank'] <= 10 ? 'Lolos Kuota Penerima Bansos' : ($userRank['rank'] <= 15 ? 'Daftar Cadangan' : 'Antrean Pengajuan') }}
+                                    {{ $userRank['rank'] <= $kuotaUtama ? 'Lolos Kuota Penerima Bansos' : ($userRank['rank'] <= $batasCadangan ? 'Daftar Cadangan' : 'Antrean Pengajuan') }}
                                 @else
                                     Sedang Diproses RT
                                 @endif
@@ -359,7 +363,7 @@
                             <div class="bg-white/10 rounded-2xl p-3.5 text-center">
                                 <span class="text-[11px] font-bold uppercase text-indigo-200 block">Status Kuota</span>
                                 <span class="text-sm font-black text-emerald-400 block mt-2">
-                                    {{ ($userRank && $userRank['rank'] <= 10) ? 'Lolos Utama' : (($userRank && $userRank['rank'] <= 15) ? 'Cadangan' : 'Antrean') }}
+                                    {{ ($userRank && $userRank['rank'] <= $kuotaUtama) ? 'Lolos Utama' : (($userRank && $userRank['rank'] <= $batasCadangan) ? 'Cadangan' : 'Antrean') }}
                                 </span>
                             </div>
                         </div>

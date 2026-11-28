@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\Kriteria;
 use App\Models\Warga;
 use App\Models\Penilaian;
+use App\Models\Setting;
 
 class SawService
 {
@@ -223,6 +224,9 @@ class SawService
     {
         $kriteriaList = Kriteria::orderBy('kode_kriteria')->get();
         $alternatifList = Warga::with('penilaian')->orderBy('nik')->get();
+        $kuotaUtama = max(1, (int) Setting::get('kuota_utama', 10));
+        $kuotaCadangan = max(0, (int) Setting::get('kuota_cadangan', 5));
+        $batasCadangan = $kuotaUtama + $kuotaCadangan;
 
         if ($kriteriaList->isEmpty() || $alternatifList->isEmpty()) {
             return [
@@ -233,6 +237,12 @@ class SawService
                 'matrixR' => [],
                 'ranking' => [],
                 'totalBobot' => 0,
+                'kuotaUtama' => $kuotaUtama,
+                'kuotaCadangan' => $kuotaCadangan,
+                'batasCadangan' => $batasCadangan,
+                'isComplete' => false,
+                'missingCellsCount' => 0,
+                'incompleteWarga' => [],
             ];
         }
 
@@ -245,15 +255,32 @@ class SawService
             }
         }
 
-        // 1. Build Decision Matrix X [alternatif_id][kriteria_id] = nilai
+        // 1. Build Decision Matrix X [alternatif_id][kriteria_id] = nilai & validate completeness
         $matrixX = [];
+        $missingCellsCount = 0;
+        $incompleteWarga = [];
         foreach ($alternatifList as $alt) {
+            $missingForWarga = [];
             foreach ($kriteriaList as $k) {
                 $penilaian = $alt->penilaian->where('kriteria_id', $k->id)->first();
+                $isMissing = !$penilaian || $penilaian->nilai === null || ($k->kode_kriteria !== 'C2' && (float) $penilaian->nilai <= 0);
+                if ($isMissing) {
+                    $missingCellsCount++;
+                    $missingForWarga[] = $k->kode_kriteria;
+                }
                 $val = $penilaian ? (float)$penilaian->nilai : 0.0;
                 $matrixX[$alt->id][$k->id] = $val;
             }
+            if (!empty($missingForWarga)) {
+                $incompleteWarga[] = [
+                    'id' => $alt->id,
+                    'nik' => $alt->nik,
+                    'nama_warga' => $alt->nama_warga,
+                    'missing_kriteria' => $missingForWarga,
+                ];
+            }
         }
+        $isComplete = $missingCellsCount === 0;
 
         // 2. Find Min / Max for each criterion
         $minMax = [];
@@ -318,7 +345,6 @@ class SawService
             $finalScore = $bench ? (float)$bench['skor_vi'] : round($totalScore, 6);
             $kode = $bench ? $bench['kode'] : ($alt->kode ?? ('A' . str_pad($index + 1, 2, '0', STR_PAD_LEFT)));
             $rank = $bench ? (int)$bench['rank'] : null;
-            $status = $bench ? $bench['status'] : null;
 
             $rankingResults[] = [
                 'alternatif_id' => $alt->id,
@@ -336,7 +362,7 @@ class SawService
                 'pekerjaan' => $alt->pekerjaan,
                 'user_id' => $alt->user_id,
                 'score' => $finalScore,
-                'status_kelayakan' => $status,
+                'status_kelayakan' => null,
                 'breakdown' => $breakdown,
             ];
         }
@@ -349,20 +375,18 @@ class SawService
             return $b['score'] <=> $a['score'];
         });
 
-        // Re-assign rank numbers and status labels if not set
+        // Re-assign rank numbers and status labels dynamically using configurable quota
         foreach ($rankingResults as $index => &$item) {
             $rNum = $item['rank'] ?? ($index + 1);
             $item['rank'] = $rNum;
 
-            if (empty($item['status_kelayakan'])) {
-                if ($rNum <= 10) {
-                    $item['status_kelayakan'] = "LOLOS KUOTA UTAMA (Penerima {$rNum})";
-                } elseif ($rNum <= 15) {
-                    $cadanganPrioritas = $rNum - 10;
-                    $item['status_kelayakan'] = "CADANGAN (Prioritas {$cadanganPrioritas})";
-                } else {
-                    $item['status_kelayakan'] = 'Belum Masuk Kuota Bansos';
-                }
+            if ($rNum <= $kuotaUtama) {
+                $item['status_kelayakan'] = "LOLOS KUOTA UTAMA (Penerima {$rNum})";
+            } elseif ($rNum <= $batasCadangan) {
+                $cadanganPrioritas = $rNum - $kuotaUtama;
+                $item['status_kelayakan'] = "CADANGAN (Prioritas {$cadanganPrioritas})";
+            } else {
+                $item['status_kelayakan'] = 'Belum Masuk Kuota Bansos';
             }
         }
 
@@ -374,6 +398,12 @@ class SawService
             'matrixR' => $matrixR,
             'ranking' => $rankingResults,
             'totalBobot' => $totalBobot,
+            'kuotaUtama' => $kuotaUtama,
+            'kuotaCadangan' => $kuotaCadangan,
+            'batasCadangan' => $batasCadangan,
+            'isComplete' => $isComplete,
+            'missingCellsCount' => $missingCellsCount,
+            'incompleteWarga' => $incompleteWarga,
         ];
     }
 }

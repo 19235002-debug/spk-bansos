@@ -80,12 +80,14 @@ Route::get('/cek-nik', function (\Illuminate\Http\Request $request, \App\Service
     $rank = $found['rank'];
     $total = count($sawData['ranking']);
     $score = $found['score'];
+    $kuotaUtama = $sawData['kuotaUtama'] ?? (int) setting('kuota_utama', 10);
+    $batasCadangan = $sawData['batasCadangan'] ?? ($kuotaUtama + (int) setting('kuota_cadangan', 5));
 
-    if ($rank <= 10) {
+    if ($rank <= $kuotaUtama) {
         $statusType = 'lulus';
         $statusTitle = $found['status_kelayakan'] ?? 'LOLOS KUOTA UTAMA';
         $statusDesc = 'Selamat! Data Anda memenuhi kriteria dan masuk dalam kuota utama penerima bansos.';
-    } elseif ($rank <= 15) {
+    } elseif ($rank <= $batasCadangan) {
         $statusType = 'cadangan';
         $statusTitle = $found['status_kelayakan'] ?? 'DAFTAR CADANGAN';
         $statusDesc = 'Data Anda memenuhi syarat dan terdaftar sebagai kandidat cadangan penerima bansos.';
@@ -140,6 +142,7 @@ Route::middleware(['auth'])->group(function () {
     // Admin Routes
     Route::middleware(['role:admin'])->prefix('admin')->group(function () {
         // CRUD Kriteria
+        Route::post('kriteria/bobot', [KriteriaController::class, 'updateBobot'])->name('kriteria.updateBobot');
         Route::resource('kriteria', KriteriaController::class)->parameters(['kriteria' => 'kriteria']);
 
         // CRUD Data Warga (Calon Penerima Bansos)
@@ -152,6 +155,7 @@ Route::middleware(['auth'])->group(function () {
         // Perhitungan SAW Engine
         Route::get('perhitungan', [PerhitunganController::class, 'index'])->name('perhitungan.index');
         Route::get('perhitungan/cetak', [PerhitunganController::class, 'cetak'])->name('perhitungan.cetak');
+        Route::get('perhitungan/export-excel', [PerhitunganController::class, 'exportExcel'])->name('perhitungan.exportExcel');
 
         // Admin Reset & Seed Sample Data
         Route::post('reset-sample-data', [DashboardController::class, 'resetSampleData'])->name('admin.resetSampleData');

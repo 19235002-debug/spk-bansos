@@ -156,6 +156,50 @@
                             </div>
                         </div>
 
+                        <!-- CARD 2B: PENGATURAN KUOTA PENERIMA BANSOS -->
+                        <div
+                            class="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-xs space-y-5 transition hover:shadow-md">
+                            <div class="flex items-center gap-3 border-b border-slate-100 pb-3.5">
+                                <div
+                                    class="w-9 h-9 rounded-xl bg-amber-50 border border-amber-100 text-amber-600 flex items-center justify-center shrink-0">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
+                                    </svg>
+                                </div>
+                                <div>
+                                    <h3 class="text-base font-bold text-slate-800">Pengaturan Batas Kuota Penerima</h3>
+                                    <p class="text-xs text-slate-500 mt-0.5">Menentukan batas peringkat status Lolos Kuota Utama dan Daftar Cadangan.</p>
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div>
+                                    <label
+                                        class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
+                                        Kuota Penerima Utama <span class="text-rose-500">*</span>
+                                    </label>
+                                    <input type="number" name="kuota_utama" min="1" max="500"
+                                        value="{{ old('kuota_utama', $settings['kuota_utama']) }}" required
+                                        class="w-full px-3.5 py-2.5 bg-slate-50/80 border border-slate-200 rounded-xl text-xs sm:text-sm font-bold text-slate-900 focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/10 transition shadow-2xs">
+                                    @error('kuota_utama') <p class="text-xs text-rose-500 mt-1">{{ $message }}</p> @enderror
+                                    <p class="text-[11px] text-slate-400 mt-1">Peringkat 1 s/d batas ini berstatus <strong>LOLOS KUOTA UTAMA</strong>.</p>
+                                </div>
+
+                                <div>
+                                    <label
+                                        class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
+                                        Kuota Cadangan <span class="text-rose-500">*</span>
+                                    </label>
+                                    <input type="number" name="kuota_cadangan" min="0" max="500"
+                                        value="{{ old('kuota_cadangan', $settings['kuota_cadangan']) }}" required
+                                        class="w-full px-3.5 py-2.5 bg-slate-50/80 border border-slate-200 rounded-xl text-xs sm:text-sm font-bold text-slate-900 focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/10 transition shadow-2xs">
+                                    @error('kuota_cadangan') <p class="text-xs text-rose-500 mt-1">{{ $message }}</p> @enderror
+                                    <p class="text-[11px] text-slate-400 mt-1">Peringkat setelah kuota utama sebanyak angka ini berstatus <strong>CADANGAN</strong>.</p>
+                                </div>
+                            </div>
+                        </div>
+
 
                     </div>
 

@@ -53,6 +53,28 @@
             "@php artisan config:clear --ansi",
             "@php artisan test"
         ],
+        "docker:build": [
+            "docker compose build"
+        ],
+        "docker:up": [
+            "docker compose up -d --build"
+        ],
+        "docker:down": [
+            "docker compose down"
+        ],
+        "docker:logs": [
+            "docker compose logs -f app"
+        ],
+        "docker:shell": [
+            "docker compose exec app sh"
+        ],
+        "docker:artisan": [
+            "docker compose exec app php artisan"
+        ],
+        "docker:fresh": [
+            "docker compose down -v",
+            "docker compose up -d --build"
+        ],
         "post-autoload-dump": [
             "Illuminate\\Foundation\\ComposerScripts::postAutoloadDump",
             "@php artisan package:discover --ansi"

@@ -379,12 +379,16 @@
                                     {{ number_format($item['score'], 6) }}
                                 </td>
                                 <td class="px-6 py-3.5 text-center whitespace-nowrap">
-                                    @if($item['rank'] <= 10)
+                                    @php
+                                        $kuotaUtama = $sawData['kuotaUtama'] ?? 10;
+                                        $batasCadangan = $sawData['batasCadangan'] ?? 15;
+                                    @endphp
+                                    @if($item['rank'] <= $kuotaUtama)
                                         <span
                                             class="inline-block px-3 py-1 bg-emerald-100 text-emerald-800 text-xs font-extrabold rounded-full border border-emerald-300 whitespace-nowrap">
                                             {{ $item['status_kelayakan'] ?? 'LOLOS KUOTA UTAMA' }}
                                         </span>
-                                    @elseif($item['rank'] <= 15)
+                                    @elseif($item['rank'] <= $batasCadangan)
                                         <span
                                             class="inline-block px-3 py-1 bg-amber-100 text-amber-900 text-xs font-bold rounded-full border border-amber-300 whitespace-nowrap">
                                             {{ $item['status_kelayakan'] ?? 'CADANGAN' }}

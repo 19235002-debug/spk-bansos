@@ -23,6 +23,8 @@ class SettingSeeder extends Seeder
             'contact_phone' => '0812-3456-7890',
             'app_logo' => 'logo-universitas-bina-sarana-informatika-ubsi.png',
             'stempel_rt' => 'uploads/settings/stempel_default.svg',
+            'kuota_utama' => '10',
+            'kuota_cadangan' => '5',
         ];
 
         foreach ($defaultSettings as $key => $val) {

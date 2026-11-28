@@ -1,0 +1,70 @@
+services:
+  app:
+    build:
+      context: .
+      target: app
+    image: spk-bansos-app
+    env_file:
+      - path: .env.docker
+        required: false
+    environment:
+      APP_OPTIMIZE: "1"
+    volumes:
+      - sqlite:/data
+      - uploads:/var/www/html/public/uploads
+      - storage:/var/www/html/storage/app
+    healthcheck:
+      test: ["CMD-SHELL", "pidof php-fpm >/dev/null || exit 1"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 15s
+    develop:
+      watch:
+        - action: sync
+          path: ./app
+          target: /var/www/html/app
+        - action: sync
+          path: ./routes
+          target: /var/www/html/routes
+        - action: sync
+          path: ./config
+          target: /var/www/html/config
+        - action: sync
+          path: ./resources/views
+          target: /var/www/html/resources/views
+        - action: rebuild
+          path: ./composer.json
+        - action: rebuild
+          path: ./resources/js
+        - action: rebuild
+          path: ./resources/css
+        - action: rebuild
+          path: ./Dockerfile
+    restart: unless-stopped
+
+  web:
+    build:
+      context: .
+      target: web
+    image: spk-bansos-web
+    ports:
+      - "8080:80"
+    volumes:
+      - uploads:/var/www/html/public/uploads
+      - storage:/var/www/html/storage/app
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://127.0.0.1/up || exit 1"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 10s
+    depends_on:
+      app:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  sqlite:
+  uploads:
+  storage:

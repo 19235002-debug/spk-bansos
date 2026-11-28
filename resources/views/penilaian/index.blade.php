@@ -11,6 +11,38 @@
     <div class="py-2 bg-slate-50 min-h-screen">
         <div class="max-w-7xl mx-auto space-y-6">
 
+            @if(($incompleteSummary['missingCellsCount'] ?? 0) > 0)
+                <div class="p-4 sm:p-5 rounded-2xl bg-rose-50 border-2 border-rose-300 text-rose-950 shadow-xs space-y-2">
+                    <div class="flex items-start gap-3">
+                        <div class="w-9 h-9 rounded-xl bg-rose-600 text-white flex items-center justify-center shrink-0">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                            </svg>
+                        </div>
+                        <div class="flex-1">
+                            <h3 class="text-sm font-extrabold text-rose-900">
+                                Peringatan Kelengkapan Data: {{ $incompleteSummary['missingCellsCount'] }} Kolom Nilai Belum Terisi ({{ $incompleteSummary['incompleteWargaCount'] }} Warga)
+                            </h3>
+                            <p class="text-xs text-rose-800 mt-0.5 leading-relaxed">
+                                Seluruh kotak bertanda merah wajib dilengkapi terlebih dahulu. Selama masih ada nilai yang kosong atau bernilai 0 pada kriteria wajib, proses perhitungan SAW dan ekspor laporan tidak dapat dijalankan.
+                            </p>
+                            <div class="mt-2 flex flex-wrap gap-1.5">
+                                @foreach(array_slice($incompleteSummary['incompleteWarga'], 0, 6) as $iw)
+                                    <span class="px-2 py-0.5 rounded-lg bg-white border border-rose-200 text-[11px] font-semibold text-rose-800">
+                                        {{ $iw['nama_warga'] }} ({{ implode(', ', $iw['missing_kriteria']) }})
+                                    </span>
+                                @endforeach
+                                @if(count($incompleteSummary['incompleteWarga']) > 6)
+                                    <span class="px-2 py-0.5 rounded-lg bg-rose-100 text-[11px] font-bold text-rose-800">
+                                        +{{ count($incompleteSummary['incompleteWarga']) - 6 }} warga lainnya
+                                    </span>
+                                @endif
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            @endif
+
             <!-- Info card for Criteria guide -->
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 @foreach($kriteria as $k)
@@ -90,21 +122,25 @@
 
                                         @foreach($kriteria as $k)
                                             @php
-                                                $currentVal = $penilaianMatrix[$alt->id][$k->id] ?? 0;
+                                                $currentVal = $penilaianMatrix[$alt->id][$k->id] ?? null;
+                                                $isCellMissing = $missingCells[$alt->id][$k->id] ?? false;
+                                                $inputBorderClass = $isCellMissing
+                                                    ? 'border-2 border-rose-500 bg-rose-50 text-rose-900 focus:border-rose-600 focus:ring-rose-500'
+                                                    : 'border-slate-300 focus:border-indigo-500 focus:ring-indigo-500 text-slate-800';
                                             @endphp
-                                            <td class="px-2 py-2 text-center align-middle">
+                                            <td class="px-2 py-2 text-center align-middle {{ $isCellMissing ? 'bg-rose-50/40' : '' }}">
                                                 @if($k->kode_kriteria == 'C1')
                                                     @php
-                                                        $formattedVal = old('nilai.'.$alt->id.'.'.$k->id, $currentVal > 0 ? number_format($currentVal, 0, ',', '.') : '');
+                                                        $formattedVal = old('nilai.'.$alt->id.'.'.$k->id, ($currentVal !== null && $currentVal > 0) ? number_format($currentVal, 0, ',', '.') : '');
                                                     @endphp
                                                     <div class="relative flex items-center justify-center max-w-[135px] mx-auto">
-                                                        <span class="absolute left-2.5 text-[11px] font-bold text-slate-400 pointer-events-none">Rp</span>
+                                                        <span class="absolute left-2.5 text-[11px] font-bold {{ $isCellMissing ? 'text-rose-500' : 'text-slate-400' }} pointer-events-none">Rp</span>
                                                         <input type="text" 
                                                                name="nilai[{{ $alt->id }}][{{ $k->id }}]" 
                                                                value="{{ $formattedVal }}" 
                                                                placeholder="2.500.000" 
                                                                oninput="formatRupiahInput(this)"
-                                                               class="w-full ps-8 pe-2.5 py-1.5 text-right rounded-lg border-slate-300 focus:border-indigo-500 focus:ring-indigo-500 text-xs font-mono font-bold text-slate-800 placeholder:text-slate-300 placeholder:font-normal placeholder:opacity-60" 
+                                                               class="w-full ps-8 pe-2.5 py-1.5 text-right rounded-lg {{ $inputBorderClass }} text-xs font-mono font-bold placeholder:text-slate-300 placeholder:font-normal placeholder:opacity-60" 
                                                                required>
                                                     </div>
                                                 @elseif($k->kode_kriteria == 'C2')
@@ -113,17 +149,18 @@
                                                                step="1"
                                                                min="0"
                                                                name="nilai[{{ $alt->id }}][{{ $k->id }}]" 
-                                                               value="{{ old('nilai.'.$alt->id.'.'.$k->id, $currentVal >= 0 ? (int)$currentVal : '') }}" 
+                                                               value="{{ old('nilai.'.$alt->id.'.'.$k->id, ($currentVal !== null && $currentVal >= 0) ? (int)$currentVal : '') }}" 
                                                                placeholder="0"
-                                                               class="w-full text-center py-1.5 placeholder:text-center [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none rounded-lg border-slate-300 focus:border-indigo-500 focus:ring-indigo-500 text-xs font-mono font-bold text-slate-800 placeholder:text-slate-300 placeholder:font-normal placeholder:opacity-60" 
+                                                               class="w-full text-center py-1.5 placeholder:text-center [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none rounded-lg {{ $inputBorderClass }} text-xs font-mono font-bold placeholder:text-slate-300 placeholder:font-normal placeholder:opacity-60" 
                                                                required>
                                                     </div>
                                                 @elseif($k->kode_kriteria == 'C3')
                                                     <div class="mx-auto" style="min-width: 230px; width: 230px;">
                                                         <select name="nilai[{{ $alt->id }}][{{ $k->id }}]" 
                                                                 style="min-width: 230px; width: 230px;"
-                                                                class="w-full text-[11px] py-1.5 ps-2.5 pe-6 font-bold text-slate-800 rounded-lg border-slate-300 focus:border-indigo-500 focus:ring-indigo-500 whitespace-nowrap" 
+                                                                class="w-full text-[11px] py-1.5 ps-2.5 pe-6 font-bold rounded-lg {{ $inputBorderClass }} whitespace-nowrap" 
                                                                 required>
+                                                            <option value="" {{ !$currentVal || (int)$currentVal <= 0 ? 'selected' : '' }}>-- Pilih Kondisi Rumah --</option>
                                                             <option value="1" {{ (int)$currentVal == 1 ? 'selected' : '' }}>1 - Sangat Baik</option>
                                                             <option value="2" {{ (int)$currentVal == 2 ? 'selected' : '' }}>2 - Baik</option>
                                                             <option value="3" {{ (int)$currentVal == 3 ? 'selected' : '' }}>3 - Cukup</option>
@@ -135,23 +172,26 @@
                                                     <div class="max-w-[85px] mx-auto">
                                                         <input type="number" 
                                                                step="1"
-                                                               min="0"
+                                                               min="1"
                                                                name="nilai[{{ $alt->id }}][{{ $k->id }}]" 
-                                                               value="{{ old('nilai.'.$alt->id.'.'.$k->id, $currentVal >= 0 ? (int)$currentVal : '') }}" 
+                                                               value="{{ old('nilai.'.$alt->id.'.'.$k->id, ($currentVal !== null && $currentVal > 0) ? (int)$currentVal : '') }}" 
                                                                placeholder="450"
-                                                               class="w-full text-center py-1.5 placeholder:text-center [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none rounded-lg border-slate-300 focus:border-indigo-500 focus:ring-indigo-500 text-xs font-mono font-bold text-slate-800 placeholder:text-slate-300 placeholder:font-normal placeholder:opacity-60" 
+                                                               class="w-full text-center py-1.5 placeholder:text-center [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none rounded-lg {{ $inputBorderClass }} text-xs font-mono font-bold placeholder:text-slate-300 placeholder:font-normal placeholder:opacity-60" 
                                                                required>
                                                     </div>
                                                 @else
                                                     <div class="max-w-[85px] mx-auto">
                                                         <input type="number" 
                                                                step="any"
-                                                               min="0"
+                                                               min="0.01"
                                                                name="nilai[{{ $alt->id }}][{{ $k->id }}]" 
-                                                               value="{{ old('nilai.'.$alt->id.'.'.$k->id, $currentVal) }}" 
-                                                               class="w-full text-center py-1.5 placeholder:text-center [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none rounded-lg border-slate-300 focus:border-indigo-500 focus:ring-indigo-500 text-xs font-mono font-bold text-slate-800 placeholder:text-slate-300 placeholder:font-normal placeholder:opacity-60" 
+                                                               value="{{ old('nilai.'.$alt->id.'.'.$k->id, ($currentVal !== null && $currentVal > 0) ? $currentVal : '') }}" 
+                                                               class="w-full text-center py-1.5 placeholder:text-center [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none rounded-lg {{ $inputBorderClass }} text-xs font-mono font-bold placeholder:text-slate-300 placeholder:font-normal placeholder:opacity-60" 
                                                                required>
                                                     </div>
+                                                @endif
+                                                @if($isCellMissing)
+                                                    <span class="block text-[10px] font-bold text-rose-600 mt-0.5">Wajib diisi</span>
                                                 @endif
                                             </td>
                                         @endforeach

@@ -15,21 +15,72 @@
                     Perhitungan SAW
                 @endif
             </h2>
-            @if(Auth::user()->isAdmin())
-                <a href="{{ route('perhitungan.cetak') }}" target="_blank"
-                    class="inline-flex items-center px-4 py-2 bg-slate-800 hover:bg-slate-900 text-white font-semibold text-xs rounded-xl shadow-sm transition">
-                    <svg class="w-4 h-4 me-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                            d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
-                    </svg>
-                    Cetak / Print Laporan
-                </a>
+            @if(Auth::user()->isAdmin() && ($sawData['isComplete'] ?? false))
+                <div class="flex flex-wrap items-center gap-2">
+                    <a href="{{ route('perhitungan.exportExcel') }}"
+                        class="inline-flex items-center px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs rounded-xl shadow-sm transition">
+                        <svg class="w-4 h-4 me-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                        </svg>
+                        Ekspor Excel (.xlsx)
+                    </a>
+                    <a href="{{ route('perhitungan.cetak') }}" target="_blank"
+                        class="inline-flex items-center px-4 py-2 bg-slate-800 hover:bg-slate-900 text-white font-semibold text-xs rounded-xl shadow-sm transition">
+                        <svg class="w-4 h-4 me-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+                        </svg>
+                        Cetak / Print Laporan
+                    </a>
+                </div>
             @endif
         </div>
     </x-slot>
 
     <div class="py-2 bg-slate-50 min-h-screen">
         <div class="max-w-7xl mx-auto space-y-8">
+
+            @if(!($sawData['isComplete'] ?? false))
+                <div class="bg-white rounded-2xl border-2 border-rose-300 shadow-sm p-6 sm:p-8 space-y-4">
+                    <div class="flex items-start gap-4">
+                        <div class="w-11 h-11 rounded-2xl bg-rose-600 text-white flex items-center justify-center shrink-0">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                            </svg>
+                        </div>
+                        <div class="flex-1 space-y-2">
+                            <h3 class="text-lg font-extrabold text-rose-900">
+                                Perhitungan SAW Diblokir: Data Penilaian Warga Belum Lengkap
+                            </h3>
+                            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                                @if(($sawData['missingCellsCount'] ?? 0) > 0)
+                                    Ditemukan <strong>{{ $sawData['missingCellsCount'] }} kolom nilai</strong> yang belum diisi atau masih bernilai 0 pada <strong>{{ count($sawData['incompleteWarga'] ?? []) }} warga</strong>. Lengkapi seluruh nilai kriteria terlebih dahulu sebelum melakukan perhitungan peringkat, cetak PDF, atau ekspor Excel.
+                                @else
+                                    Pastikan data kriteria dan data calon penerima bansos sudah tersedia terlebih dahulu.
+                                @endif
+                            </p>
+                            @if(!empty($sawData['incompleteWarga']))
+                                <div class="flex flex-wrap gap-1.5 pt-1">
+                                    @foreach(array_slice($sawData['incompleteWarga'], 0, 8) as $iw)
+                                        <span class="px-2.5 py-1 rounded-lg bg-rose-50 border border-rose-200 text-xs font-semibold text-rose-800">
+                                            {{ $iw['nama_warga'] }} ({{ implode(', ', $iw['missing_kriteria']) }})
+                                        </span>
+                                    @endforeach
+                                </div>
+                            @endif
+                            @if(Auth::user()->isAdmin())
+                                <div class="pt-2">
+                                    <a href="{{ route('penilaian.index') }}"
+                                        class="inline-flex items-center px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs rounded-xl shadow-sm transition">
+                                        Lengkapi Nilai Penilaian Sekarang &rarr;
+                                    </a>
+                                </div>
+                            @endif
+                        </div>
+                    </div>
+                </div>
+            @else
 
             @if(!request()->routeIs('hasil.*'))
             <!-- Formula Card -->
@@ -242,7 +293,7 @@
                             </svg>
                             Hasil Akhir & Perangkingan Bansos
                         </h3>
-                        <p class="text-xs text-slate-600 mt-0.5">Urutan 25 warga berdasarkan skor preferensi akhir (Vi) dari peringkat 1 hingga 25.</p>
+                        <p class="text-xs text-slate-600 mt-0.5">Urutan {{ count($sawData['ranking']) }} warga berdasarkan skor preferensi akhir (Vi) dari peringkat 1 hingga {{ count($sawData['ranking']) }}.</p>
                     </div>
                     <span class="px-3.5 py-1.5 bg-indigo-600 text-white rounded-xl text-xs font-bold shadow-xs">Hasil Final Resmi</span>
                 </div>
@@ -262,12 +313,16 @@
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-slate-100">
+                            @php
+                                $kuotaUtama = $sawData['kuotaUtama'] ?? 10;
+                                $batasCadangan = $sawData['batasCadangan'] ?? 15;
+                            @endphp
                             @forelse($sawData['ranking'] as $item)
                                 @php
                                     $isSelf = Auth::check() && isset($item['user_id']) && $item['user_id'] == Auth::id();
                                 @endphp
                                 <tr
-                                    class="transition duration-150 {{ $isSelf ? 'bg-rose-100/80 hover:bg-rose-100 border-b-2 border-rose-300 font-bold text-slate-900 shadow-xs' : ($item['rank'] <= 10 ? 'bg-emerald-50/30 hover:bg-slate-50/80' : ($item['rank'] <= 15 ? 'bg-amber-50/30 hover:bg-slate-50/80' : 'hover:bg-slate-50/80')) }}">
+                                    class="transition duration-150 {{ $isSelf ? 'bg-rose-100/80 hover:bg-rose-100 border-b-2 border-rose-300 font-bold text-slate-900 shadow-xs' : ($item['rank'] <= $kuotaUtama ? 'bg-emerald-50/30 hover:bg-slate-50/80' : ($item['rank'] <= $batasCadangan ? 'bg-amber-50/30 hover:bg-slate-50/80' : 'hover:bg-slate-50/80')) }}">
                                     <td class="ps-4 pe-1 py-2.5 text-center font-bold">
                                         @if($item['rank'] == 1)
                                             <span
@@ -298,7 +353,7 @@
                                             </span>
                                         @else
                                             <span
-                                                class="inline-flex items-center justify-center w-7 h-7 rounded-full {{ $item['rank'] <= 10 ? 'bg-emerald-600 text-white font-black' : ($item['rank'] <= 15 ? 'bg-amber-500 text-white font-bold' : 'bg-slate-100 text-slate-700 font-bold') }} text-xs">#{{ $item['rank'] }}</span>
+                                                class="inline-flex items-center justify-center w-7 h-7 rounded-full {{ $item['rank'] <= $kuotaUtama ? 'bg-emerald-600 text-white font-black' : ($item['rank'] <= $batasCadangan ? 'bg-amber-500 text-white font-bold' : 'bg-slate-100 text-slate-700 font-bold') }} text-xs">#{{ $item['rank'] }}</span>
                                         @endif
                                     </td>
                                     <td class="px-2 py-2.5 text-center font-mono font-bold text-indigo-700 text-xs whitespace-nowrap">
@@ -314,7 +369,7 @@
                                         {{ number_format($item['score'], 6) }}
                                     </td>
                                     <td class="ps-1 pe-4 py-2.5 text-center whitespace-nowrap">
-                                        @if($item['rank'] <= 10)
+                                        @if($item['rank'] <= $kuotaUtama)
                                             <span
                                                 class="px-2.5 py-1 bg-emerald-100 text-emerald-800 text-xs font-extrabold rounded-lg border border-emerald-300 inline-flex items-center gap-1 shadow-xs whitespace-nowrap">
                                                 <svg class="w-3.5 h-3.5 text-emerald-600" fill="none" stroke="currentColor"
@@ -324,7 +379,7 @@
                                                 </svg>
                                                 {{ $item['status_kelayakan'] ?? 'LOLOS KUOTA UTAMA' }}
                                             </span>
-                                        @elseif($item['rank'] <= 15)
+                                        @elseif($item['rank'] <= $batasCadangan)
                                             <span
                                                 class="px-2.5 py-1 bg-amber-100 text-amber-900 text-xs font-bold rounded-lg border border-amber-300 inline-flex items-center gap-1 whitespace-nowrap">
                                                 <svg class="w-3.5 h-3.5 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0"/></svg>
@@ -349,6 +404,7 @@
                     </table>
                 </div>
             </div>
+            @endif
 
         </div>
     </div>

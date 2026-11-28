@@ -15,16 +15,47 @@ class PenilaianController extends Controller
         $alternatif = Warga::with('penilaian')->orderBy('nik')->paginate(5);
         $totalWarga = Warga::count();
 
-        // Map existing scores [alternatif_id][kriteria_id] => nilai
+        // Map existing scores [alternatif_id][kriteria_id] => nilai|null and missing cell flags
         $penilaianMatrix = [];
+        $missingCells = [];
         foreach ($alternatif as $alt) {
             foreach ($kriteria as $k) {
                 $p = $alt->penilaian->where('kriteria_id', $k->id)->first();
-                $penilaianMatrix[$alt->id][$k->id] = $p ? $p->nilai : 0;
+                $penilaianMatrix[$alt->id][$k->id] = $p ? $p->nilai : null;
+                $missingCells[$alt->id][$k->id] = !$p || $p->nilai === null || ($k->kode_kriteria !== 'C2' && (float) $p->nilai <= 0);
             }
         }
 
-        return view('penilaian.index', compact('kriteria', 'alternatif', 'penilaianMatrix', 'totalWarga'));
+        // Scan entire dataset for completeness summary
+        $allWarga = Warga::with('penilaian')->orderBy('nik')->get();
+        $missingCellsCount = 0;
+        $incompleteWarga = [];
+        foreach ($allWarga as $w) {
+            $missingCodes = [];
+            foreach ($kriteria as $k) {
+                $p = $w->penilaian->where('kriteria_id', $k->id)->first();
+                $isMissing = !$p || $p->nilai === null || ($k->kode_kriteria !== 'C2' && (float) $p->nilai <= 0);
+                if ($isMissing) {
+                    $missingCellsCount++;
+                    $missingCodes[] = $k->kode_kriteria;
+                }
+            }
+            if (!empty($missingCodes)) {
+                $incompleteWarga[] = [
+                    'nik' => $w->nik,
+                    'nama_warga' => $w->nama_warga,
+                    'missing_kriteria' => $missingCodes,
+                ];
+            }
+        }
+
+        $incompleteSummary = [
+            'missingCellsCount' => $missingCellsCount,
+            'incompleteWargaCount' => count($incompleteWarga),
+            'incompleteWarga' => $incompleteWarga,
+        ];
+
+        return view('penilaian.index', compact('kriteria', 'alternatif', 'penilaianMatrix', 'missingCells', 'incompleteSummary', 'totalWarga'));
     }
 
     public function updateBatch(Request $request)
@@ -55,7 +86,9 @@ class PenilaianController extends Controller
         foreach ($request->input('nilai', []) as $altId => $scores) {
             if (is_array($scores)) {
                 foreach ($scores as $kId => $val) {
-                    $rules["nilai.{$altId}.{$kId}"] = ['required', 'numeric', 'min:0'];
+                    $k = $kriteriaMap->get($kId);
+                    $minRule = ($k && $k->kode_kriteria === 'C2') ? 'min:0' : 'gt:0';
+                    $rules["nilai.{$altId}.{$kId}"] = ['required', 'numeric', $minRule];
                 }
             }
         }
@@ -63,6 +96,8 @@ class PenilaianController extends Controller
         $request->validate($rules, [
             'nilai.*.*.required' => 'Nilai kriteria wajib diisi.',
             'nilai.*.*.numeric' => 'Nilai kriteria harus berupa angka.',
+            'nilai.*.*.gt' => 'Nilai kriteria (selain C2) harus lebih dari 0.',
+            'nilai.*.*.min' => 'Nilai kriteria tidak boleh kurang dari 0.',
         ]);
 
         foreach ($request->nilai as $alternatifId => $kriteriaScores) {

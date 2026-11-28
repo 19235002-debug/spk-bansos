@@ -19,15 +19,72 @@
     </x-slot>
 
     <div class="py-2 bg-slate-50 min-h-screen">
-        <div class="max-w-7xl mx-auto space-y-6">
+        @php
+            $bobotValid = abs($totalBobot - 1.0) <= 0.001;
+            $bobotMap = $kriteria->mapWithKeys(fn($k) => [$k->id => (float) old('bobot.' . $k->id, $k->bobot)]);
+        @endphp
+        <div class="max-w-7xl mx-auto space-y-6"
+            x-data="{
+                weights: @js($bobotMap),
+                get total() {
+                    return Object.values(this.weights).reduce((acc, v) => acc + (parseFloat(v) || 0), 0);
+                },
+                get isValid() {
+                    return Math.abs(this.total - 1.0) <= 0.001;
+                }
+            }">
 
+            <!-- Status Total Bobot Kriteria Banner -->
+            <div class="p-4 sm:p-5 rounded-2xl border {{ $bobotValid ? 'bg-emerald-50/90 border-emerald-200 text-emerald-900' : 'bg-rose-50 border-rose-300 text-rose-900' }} shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div class="flex items-start gap-3">
+                    <div class="w-9 h-9 rounded-xl {{ $bobotValid ? 'bg-emerald-600' : 'bg-rose-600' }} text-white flex items-center justify-center shrink-0">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            @if($bobotValid)
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7" />
+                            @else
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                            @endif
+                        </svg>
+                    </div>
+                    <div>
+                        <h3 class="text-sm font-extrabold">
+                            Total Bobot Kriteria Tersimpan: {{ number_format($totalBobot, 2) }} ({{ number_format($totalBobot * 100, 1) }}%)
+                        </h3>
+                        <p class="text-xs mt-0.5 opacity-90">
+                            @if($bobotValid)
+                                Total bobot sudah tepat 100% (1.00) dan siap digunakan dalam perhitungan metode SAW.
+                            @else
+                                Total bobot belum 100% (1.00). Sesuaikan nilai bobot pada tabel di bawah lalu klik Simpan Pembobotan.
+                            @endif
+                        </p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-3 shrink-0">
+                    <span class="px-3 py-1.5 rounded-xl text-xs font-mono font-black border"
+                        :class="isValid ? 'bg-emerald-100 border-emerald-300 text-emerald-900' : 'bg-rose-100 border-rose-300 text-rose-900'">
+                        Draft: <span x-text="total.toFixed(2)"></span> (<span x-text="(total * 100).toFixed(1)"></span>%)
+                    </span>
+                </div>
+            </div>
+
+            <form id="form-bobot-kriteria" action="{{ route('kriteria.updateBobot') }}" method="POST" class="hidden">
+                @csrf
+            </form>
 
             <!-- Kriteria Table Card -->
             <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
-                <div class="p-6 border-b border-slate-100">
-                    <h3 class="text-base font-bold text-slate-800">Daftar Kriteria Penilaian
-                    </h3>
-                    <p class="text-xs text-slate-500 mt-1">Parameter yang digunakan untuk menentukan prioritas calon penerima bansos.</p>
+                <div class="p-6 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <h3 class="text-base font-bold text-slate-800">Daftar Kriteria Penilaian</h3>
+                        <p class="text-xs text-slate-500 mt-1">Parameter yang digunakan untuk menentukan prioritas calon penerima bansos. Total bobot seluruh kriteria wajib 1.00 (100%).</p>
+                    </div>
+                    @if($kriteria->isNotEmpty())
+                        <button type="submit" form="form-bobot-kriteria"
+                            class="inline-flex items-center justify-center px-4 py-2 text-white font-bold text-xs rounded-xl shadow-sm transition whitespace-nowrap cursor-pointer"
+                            :class="isValid ? 'bg-emerald-600 hover:bg-emerald-700' : 'bg-amber-600 hover:bg-amber-700'">
+                            Simpan Pembobotan (100%)
+                        </button>
+                    @endif
                 </div>
 
                 <div class="overflow-x-auto">
@@ -56,12 +113,17 @@
                                             class="px-2 py-0.5 bg-indigo-50 border border-indigo-100 rounded-md">{{ $item->kode_kriteria }}</span>
                                     </td>
                                     <td class="px-3 py-3.5 font-bold text-slate-900 text-sm">{{ $item->nama_kriteria }}</td>
-                                    <td
-                                        class="px-3 py-3.5 text-center font-mono font-bold text-slate-800 text-xs whitespace-nowrap">
-                                        {{ $item->bobot }}</td>
-                                    <td
-                                        class="px-3 py-3.5 text-center font-semibold text-slate-600 text-xs whitespace-nowrap">
-                                        {{ $item->bobot * 100 }}%</td>
+                                    <td class="px-3 py-3.5 text-center font-mono font-bold text-slate-800 text-xs whitespace-nowrap">
+                                        <input type="number" step="0.01" min="0.01" max="1"
+                                            form="form-bobot-kriteria"
+                                            name="bobot[{{ $item->id }}]"
+                                            x-model.number="weights[{{ $item->id }}]"
+                                            value="{{ old('bobot.' . $item->id, $item->bobot) }}"
+                                            class="w-20 text-center py-1 px-2 rounded-lg border-slate-300 focus:border-indigo-500 focus:ring-indigo-500 font-mono font-bold text-xs">
+                                    </td>
+                                    <td class="px-3 py-3.5 text-center font-semibold text-slate-600 text-xs whitespace-nowrap">
+                                        <span x-text="((parseFloat(weights[{{ $item->id }}]) || 0) * 100).toFixed(0) + '%'">{{ $item->bobot * 100 }}%</span>
+                                    </td>
                                     <td class="px-3 py-3.5 text-center whitespace-nowrap">
                                         @if($item->tipe === 'benefit')
                                             <span
