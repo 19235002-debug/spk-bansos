@@ -30,22 +30,4 @@ class Warga extends Model
     {
         return $this->hasMany(Penilaian::class, 'warga_id');
     }
-
-    /**
-     * Backward compatibility accessors for nim, nama_mahasiswa, prodi
-     */
-    public function getNimAttribute()
-    {
-        return $this->attributes['nik'] ?? null;
-    }
-
-    public function getNamaMahasiswaAttribute()
-    {
-        return $this->attributes['nama_warga'] ?? null;
-    }
-
-    public function getProdiAttribute()
-    {
-        return $this->attributes['rt_rw'] ?? null;
-    }
 }

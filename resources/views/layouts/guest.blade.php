@@ -21,11 +21,11 @@
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
     <body class="font-sans antialiased h-full text-slate-800 bg-slate-950 selection:bg-indigo-500 selection:text-white">
-        <div class="min-h-screen flex items-center justify-center p-4 sm:p-6 lg:p-8 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-indigo-950/40 via-slate-950 to-slate-950">
+        <div class="min-h-screen flex items-center justify-center p-4 sm:p-6 lg:p-8 bg-slate-950">
             <div class="w-full max-w-5xl bg-white rounded-3xl shadow-2xl overflow-hidden border border-slate-800 grid grid-cols-1 lg:grid-cols-12 my-auto">
                 <!-- Left Branding Panel (5 Cols) -->
-                <div class="lg:col-span-5 bg-gradient-to-br from-slate-950 via-indigo-950 to-slate-950 p-8 md:p-10 text-white flex flex-col justify-between border-b lg:border-b-0 lg:border-r border-slate-800 relative overflow-hidden">
-                    <div class="absolute -right-10 -bottom-10 w-64 h-64 bg-indigo-500/10 rounded-full blur-3xl pointer-events-none"></div>
+                <div class="lg:col-span-5 bg-slate-900 p-8 md:p-10 text-white flex flex-col justify-between border-b lg:border-b-0 lg:border-r border-slate-800 relative overflow-hidden">
+                    <div class="absolute -right-10 -bottom-10 w-64 h-64 bg-indigo-500/10 rounded-full pointer-events-none"></div>
                     
                     <div class="relative z-10">
                         <!-- Logo Header -->
@@ -33,7 +33,7 @@
                             @if(setting('app_logo') && file_exists(public_path(setting('app_logo'))))
                                 <img src="{{ asset(setting('app_logo')) }}" alt="Logo App" class="h-10 w-auto object-contain">
                             @else
-                                <div class="w-10 h-10 rounded-2xl bg-gradient-to-tr from-indigo-500 to-violet-500 flex items-center justify-center text-white font-black text-xl shadow-lg shadow-indigo-500/30">
+                                <div class="w-10 h-10 rounded-2xl bg-indigo-600 flex items-center justify-center text-white font-black text-xl shadow-lg shadow-indigo-500/30">
                                     {{ strtoupper(substr(setting('app_name', 'SPK'), 0, 1)) }}
                                 </div>
                             @endif

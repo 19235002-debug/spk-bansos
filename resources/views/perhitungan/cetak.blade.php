@@ -191,13 +191,13 @@
                                     {{ $item['no_kk'] ?? '-' }}
                                 </td>
                                 <td class="p-2.5 font-mono font-bold border-r border-slate-300 text-slate-900">
-                                    {{ $item['nik'] ?? $item['nim'] ?? '-' }}
+                                    {{ $item['nik'] ?? '-' }}
                                 </td>
                                 <td class="p-2.5 border-r border-slate-300 font-bold text-slate-900">
                                     {{ $item['nama'] ?? $item['nama_warga'] ?? '-' }}
                                 </td>
                                 <td class="p-2.5 border-r border-slate-300 text-slate-600">
-                                    {{ $item['rt_rw'] ?? $item['prodi'] ?? '-' }}
+                                    {{ $item['rt_rw'] ?? '-' }}
                                 </td>
                                 <td
                                     class="p-2.5 text-center font-mono font-bold text-indigo-700 border-r border-slate-300 text-xs">

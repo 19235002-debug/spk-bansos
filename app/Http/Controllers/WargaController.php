@@ -2,10 +2,10 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Warga;
-use App\Models\User;
 use App\Models\Kriteria;
 use App\Models\Penilaian;
+use App\Models\User;
+use App\Models\Warga;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 
@@ -15,15 +15,16 @@ class WargaController extends Controller
     {
         $alternatif = Warga::with('user')->orderBy('nik')->paginate(5);
         $totalWarga = Warga::count();
+
         return view('warga.index', compact('alternatif', 'totalWarga'));
     }
 
     public function create()
     {
-        $users = User::whereIn('role', ['warga', 'mahasiswa']) // Role user warga
+        $users = User::where('role', 'warga') // Role user warga
             ->whereDoesntHave('alternatif')
             ->get();
-            
+
         return view('warga.create', compact('users'));
     }
 
@@ -85,24 +86,24 @@ class WargaController extends Controller
 
     public function edit(Warga $warga)
     {
-        $users = User::whereIn('role', ['warga', 'mahasiswa'])
+        $users = User::where('role', 'warga')
             ->where(function ($query) use ($warga) {
                 $query->whereDoesntHave('alternatif')
-                      ->orWhere('id', $warga->user_id);
+                    ->orWhere('id', $warga->user_id);
             })
             ->get();
 
         return view('warga.edit', [
             'alternatif' => $warga,
-            'users' => $users
+            'users' => $users,
         ]);
     }
 
     public function update(Request $request, Warga $warga)
     {
         $request->validate([
-            'no_kk' => 'nullable|string|max:30|unique:warga,no_kk,' . $warga->id,
-            'nik' => 'required|string|max:30|unique:warga,nik,' . $warga->id,
+            'no_kk' => 'nullable|string|max:30|unique:warga,no_kk,'.$warga->id,
+            'nik' => 'required|string|max:30|unique:warga,nik,'.$warga->id,
             'nama_warga' => 'required|string|max:255',
             'rt_rw' => 'nullable|string|max:255',
             'alamat' => 'nullable|string|max:255',
@@ -123,7 +124,7 @@ class WargaController extends Controller
         $userId = $request->user_id;
 
         // If admin opted to create a new user account while editing
-        if (!$userId && $request->boolean('create_user') && $request->email) {
+        if (! $userId && $request->boolean('create_user') && $request->email) {
             $userPassword = $request->filled('password') ? $request->password : 'password123';
             $user = User::create([
                 'name' => $request->nama_warga,
@@ -160,6 +161,7 @@ class WargaController extends Controller
     public function destroy(Warga $warga)
     {
         $warga->delete();
+
         return redirect()->route('warga.index')->with('success', 'Data Warga berhasil dihapus.');
     }
 }

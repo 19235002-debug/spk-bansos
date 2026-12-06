@@ -26,3 +26,7 @@ Thumbs.db
 /scripts
 /tmp
 /mockups
+/laporan
+/public/uploads/settings/*
+!/public/uploads/settings/stempel_1791339945.png
+/public/build

@@ -284,7 +284,7 @@
             <!-- STEP 3: HASIL PERANGKINGAN -->
             <div class="bg-white rounded-2xl border border-indigo-100 shadow-md overflow-hidden">
                 <div
-                    class="p-6 border-b border-indigo-100 bg-gradient-to-r from-indigo-50 to-violet-50 flex items-center justify-between">
+                    class="p-6 border-b border-indigo-100 bg-indigo-50 flex items-center justify-between">
                     <div>
                         <h3 class="text-lg font-extrabold text-slate-800 flex items-center gap-2">
                             <svg class="w-5 h-5 text-indigo-600" fill="currentColor" viewBox="0 0 20 20">
@@ -360,11 +360,11 @@
                                         <span class="px-2 py-0.5 bg-indigo-50 border border-indigo-200 rounded">{{ $item['kode'] ?? '-' }}</span>
                                     </td>
                                     <td class="px-2 py-2.5 font-mono font-bold text-indigo-600 text-xs whitespace-nowrap">{{ $item['no_kk'] ?? '-' }}</td>
-                                    <td class="px-2 py-2.5 font-mono font-bold text-slate-800 text-xs whitespace-nowrap">{{ $item['nik'] ?? $item['nim'] ?? '-' }}</td>
+                                    <td class="px-2 py-2.5 font-mono font-bold text-slate-800 text-xs whitespace-nowrap">{{ $item['nik'] ?? '-' }}</td>
                                     <td class="px-2 py-2.5 font-bold text-slate-800 text-xs">
                                         <span class="font-extrabold {{ $isSelf ? 'text-rose-950' : 'text-slate-900' }}">{{ $item['nama'] ?? $item['nama_warga'] ?? '-' }}</span>
                                     </td>
-                                    <td class="px-2 py-2.5 text-slate-600 text-xs whitespace-nowrap">{{ $item['rt_rw'] ?? $item['prodi'] ?? '-' }}</td>
+                                    <td class="px-2 py-2.5 text-slate-600 text-xs whitespace-nowrap">{{ $item['rt_rw'] ?? '-' }}</td>
                                     <td class="px-2 py-2.5 text-center font-mono font-black text-indigo-700 text-xs sm:text-sm whitespace-nowrap">
                                         {{ number_format($item['score'], 6) }}
                                     </td>

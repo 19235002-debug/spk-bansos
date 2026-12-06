@@ -155,9 +155,9 @@
                                                                required>
                                                     </div>
                                                 @elseif($k->kode_kriteria == 'C3')
-                                                    <div class="mx-auto" style="min-width: 230px; width: 230px;">
+                                                    <div class="mx-auto w-[230px] min-w-[230px]" >
                                                         <select name="nilai[{{ $alt->id }}][{{ $k->id }}]" 
-                                                                style="min-width: 230px; width: 230px;"
+                                                                
                                                                 class="w-full text-[11px] py-1.5 ps-2.5 pe-6 font-bold rounded-lg {{ $inputBorderClass }} whitespace-nowrap" 
                                                                 required>
                                                             <option value="" {{ !$currentVal || (int)$currentVal <= 0 ? 'selected' : '' }}>-- Pilih Kondisi Rumah --</option>

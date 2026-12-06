@@ -131,7 +131,7 @@ it('exports dated PDF print view and valid multi-sheet xlsx workbook when data i
         ->toContain("Rekapitulasi_Bansos_RT011_{$expectedDate}.xlsx");
 
     $file = $response->getFile();
-    $zip = new ZipArchive();
+    $zip = new ZipArchive;
     expect($zip->open($file->getPathname()))->toBeTrue();
     $workbookXml = $zip->getFromName('xl/workbook.xml');
     $sheet1Xml = $zip->getFromName('xl/worksheets/sheet1.xml');

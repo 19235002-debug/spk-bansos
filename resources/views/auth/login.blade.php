@@ -34,9 +34,9 @@
                     <span class="font-bold block text-slate-800 group-hover:text-white">Admin RT</span>
                     <span class="text-[10px] text-slate-400 group-hover:text-indigo-100">admin@gmail.com</span>
                 </button>
-                <button type="button" @click="email = 'ridwan@gmail.com'; password = 'password'" class="p-2 bg-white hover:bg-indigo-600 hover:text-white border border-indigo-200 rounded-xl text-left transition font-medium group">
-                    <span class="font-bold block text-slate-800 group-hover:text-white">Warga RT (Pak Ridwan)</span>
-                    <span class="text-[10px] text-slate-400 group-hover:text-indigo-100">ridwan@gmail.com</span>
+                <button type="button" @click="email = 'suparno@gmail.com'; password = 'password'" class="p-2 bg-white hover:bg-indigo-600 hover:text-white border border-indigo-200 rounded-xl text-left transition font-medium group">
+                    <span class="font-bold block text-slate-800 group-hover:text-white">Warga RT (Suparno)</span>
+                    <span class="text-[10px] text-slate-400 group-hover:text-indigo-100">suparno@gmail.com</span>
                 </button>
             </div>
         </div>
@@ -67,11 +67,6 @@
             <div>
                 <div class="flex items-center justify-between mb-1">
                     <label for="password" class="block text-xs font-bold text-slate-700 uppercase tracking-wider">Kata Sandi (Password)</label>
-                    @if (Route::has('password.request'))
-                        <a href="{{ route('password.request') }}" class="text-xs text-indigo-600 hover:underline font-semibold">
-                            Lupa Kata Sandi?
-                        </a>
-                    @endif
                 </div>
                 <div class="relative">
                     <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
@@ -88,7 +83,7 @@
                     
                     <button type="button" @click="showPassword = !showPassword" class="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600">
                         <svg class="w-4 h-4" x-show="!showPassword" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
-                        <svg class="w-4 h-4" x-show="showPassword" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="display: none;"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858-5.908a10.03 10.03 0 014.122-.913c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21M3 3l18 18"/></svg>
+                        <svg class="w-4 h-4" x-show="showPassword" fill="none" stroke="currentColor" viewBox="0 0 24 24" x-cloak><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858-5.908a10.03 10.03 0 014.122-.913c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21M3 3l18 18"/></svg>
                     </button>
                 </div>
             </div>

@@ -3,10 +3,10 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
-use App\Models\User;
-use App\Models\Warga;
 use App\Models\Kriteria;
 use App\Models\Penilaian;
+use App\Models\User;
+use App\Models\Warga;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -38,11 +38,10 @@ class RegisteredUserController extends Controller
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:'.User::class],
             'nik' => ['nullable', 'string', 'max:30'],
-            'nim' => ['nullable', 'string', 'max:30'],
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
         ]);
 
-        $nikInput = $request->input('nik') ?? $request->input('nim');
+        $nikInput = $request->input('nik');
 
         if ($nikInput) {
             $existingAlt = Warga::where('nik', $nikInput)->first();

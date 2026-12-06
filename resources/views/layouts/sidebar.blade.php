@@ -7,7 +7,7 @@
                 <img src="{{ asset(setting('app_logo')) }}" alt="Logo App" class="h-8 w-auto object-contain">
             @else
                 <div
-                    class="w-8 h-8 rounded-xl bg-gradient-to-tr from-indigo-500 to-violet-500 flex items-center justify-center text-white font-black text-base shadow-md shadow-indigo-500/20">
+                    class="w-8 h-8 rounded-xl bg-indigo-600 flex items-center justify-center text-white font-black text-base shadow-md shadow-indigo-500/20">
                     S
                 </div>
             @endif
