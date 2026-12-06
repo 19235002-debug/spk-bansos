@@ -1,59 +1,67 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# SPK Bansos RT 011/04
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Sistem Pendukung Keputusan (SPK) seleksi penerima bantuan sosial warga RT 011 / RW 04 Kelurahan Jelambar menggunakan metode **Simple Additive Weighting (SAW)**. Dibangun dengan Laravel 12, Blade, Alpine.js, Tailwind CSS, dan SQLite/MySQL.
 
-## About Laravel
+## Fitur Utama
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+- **Portal Publik & Cek NIK (`/`, `/cek-nik`):** Ringkasan program, peringkat teratas, dan pengecekan status penerima via 16 digit NIK persis (`throttle:20,1`).
+- **Panel Pengurus RT (Admin):**
+  - Kelola kriteria dan bobot SAW dengan validasi total bobot wajib `1.00` (`100%`).
+  - Kelola data calon penerima (NIK 16 digit, No. KK, pekerjaan, alamat) dan tautkan/buatkan akun warga.
+  - Input nilai serentak (*batch matrix*) dengan penanda kolom kosong.
+  - Perhitungan SAW otomatis (Matriks $X$, Min/Max, Normalisasi $R$, Skor Preferensi $V_i$, Peringkat & Kuota).
+  - Cetak Berita Acara Penetapan A4 berstempel RT, ekspor multi-sheet `.xlsx` tanpa library tambahan, cetak kartu bukti warga, dan pengaturan kuota/identitas RT.
+- **Dasbor Warga:** Klaim data via NIK, pengajuan nilai kriteria mandiri, lihat peringkat/status kelayakan, dan cetak kartu bukti/transkrip bansos.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Kriteria Default (Seeder)
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+| Kode | Kriteria | Sifat | Bobot |
+|---|---|---|---:|
+| `C1` | Pendapatan Keluarga per Bulan (Rp) | `cost` | `0.35` |
+| `C2` | Jumlah Tanggungan Keluarga (Jiwa) | `benefit` | `0.25` |
+| `C3` | Kondisi Rumah (Skor 1–5) | `benefit` | `0.20` |
+| `C4` | Daya Listrik Rumah (VA) | `cost` | `0.20` |
 
-## Learning Laravel
+Kuota default di menu Pengaturan: **10 penerima utama** dan **5 cadangan**.
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+## Menjalankan Secara Lokal
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+Prasyarat: PHP 8.2+, Composer, Node.js 20+, ekstensi `pdo_sqlite` dan `zip`.
 
-## Laravel Sponsors
+```bash
+composer install
+npm install && npm run build
+cp .env.example .env
+php artisan key:generate
+php artisan migrate --seed
+php artisan serve
+```
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+Mode development lengkap (server Laravel + Vite + Queue + Pail):
 
-### Premium Partners
+```bash
+composer dev
+```
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+### Akun Default Seeder
 
-## Contributing
+- **Admin RT:** `admin@gmail.com` / `password`
+- **Akun Warga (25 akun contoh):** mis. `suparno@gmail.com` / `password` (daftar lengkap di `database/seeders/UserSeeder.php`)
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+## Pengujian & Docker
 
-## Code of Conduct
+- Jalankan test suite: `php artisan test` (atau `composer test`)
+- Jalankan via Docker: `docker compose up -d --build` -> akses `http://localhost:8080`
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+## Indeks Dokumentasi (`docs/`)
 
-## Security Vulnerabilities
+Pusat dokumentasi: **[docs/README.md](docs/README.md)**
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+- [Arsitektur & Invarian](docs/ARCHITECTURE.md)
+- [Setup Lokal, Docker & Deploy](docs/SETUP.md)
+- [Konfigurasi & Runtime Settings](docs/CONFIGURATION.md)
+- [Rute, Kontrak `/cek-nik` & Validasi](docs/ROUTES.md)
+- [Database, Migrasi & Seeder](docs/DATABASE.md)
+- [Keamanan & Hardening](docs/SECURITY.md)
+- [Pengembangan, Pengujian & Konvensi](docs/DEVELOPMENT.md)
+- [Troubleshooting](docs/TROUBLESHOOTING.md)

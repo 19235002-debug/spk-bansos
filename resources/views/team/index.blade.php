@@ -64,28 +64,28 @@
                 @forelse($members as $member)
                     <div class="bg-white rounded-2xl border border-slate-200 shadow-xs hover:shadow-md transition duration-200 overflow-hidden flex flex-col justify-between">
                         <div>
-                            <!-- Header Card with role color gradient -->
+                            <!-- Header Card -->
                             <div class="p-6 border-b border-slate-100 flex items-start justify-between gap-4">
                                 <div class="flex items-center gap-4">
                                     @php
                                         $initials = collect(explode(' ', $member->nama))->map(fn($n) => mb_substr($n, 0, 1))->take(2)->join('');
                                         $roleLower = strtolower($member->peran);
                                         $avatarGradient = match(true) {
-                                            str_contains($roleLower, 'ketua') => 'from-amber-500 to-orange-600 shadow-amber-200',
-                                            str_contains($roleLower, 'analis') => 'from-indigo-600 to-violet-600 shadow-indigo-200',
-                                            str_contains($roleLower, 'developer') => 'from-emerald-500 to-teal-600 shadow-emerald-200',
-                                            str_contains($roleLower, 'tester') => 'from-rose-500 to-pink-600 shadow-rose-200',
-                                            str_contains($roleLower, 'doc') || str_contains($roleLower, 'support') || str_contains($roleLower, 'dokumentasi') => 'from-emerald-500 to-teal-600 shadow-emerald-200',
-                                            default => 'from-slate-600 to-slate-800 shadow-slate-200',
+                                            str_contains($roleLower, 'ketua') => 'bg-amber-500',
+                                            str_contains($roleLower, 'analis') => 'bg-indigo-600',
+                                            str_contains($roleLower, 'developer') => 'bg-emerald-500',
+                                            str_contains($roleLower, 'tester') => 'bg-rose-500',
+                                            str_contains($roleLower, 'doc') || str_contains($roleLower, 'support') || str_contains($roleLower, 'dokumentasi') => 'bg-emerald-500',
+                                            default => 'bg-slate-600',
                                         };
                                     @endphp
-                                    <div class="w-14 h-14 rounded-2xl bg-gradient-to-br {{ $avatarGradient }} flex items-center justify-center text-white font-extrabold text-xl shadow-lg shrink-0">
+                                    <div class="w-14 h-14 rounded-2xl {{ $avatarGradient }} flex items-center justify-center text-white font-extrabold text-xl shadow-lg shrink-0">
                                         {{ $initials }}
                                     </div>
 
                                     <div>
                                         <h3 class="text-lg font-bold text-slate-800 leading-snug">{{ $member->nama }}</h3>
-                                        <p class="text-xs text-slate-500 font-medium">NIM: <span class="font-mono text-slate-700 font-semibold">{{ $member->nim }}</span></p>
+                                        <p class="text-xs text-slate-500 font-medium">No. Induk: <span class="font-mono text-slate-700 font-semibold">{{ $member->nomor_induk }}</span></p>
                                         <div class="mt-2">
                                             <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold border {{ $member->badge_class }}">
                                                 Peran: {{ $member->peran }}
@@ -263,8 +263,8 @@
 
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                             <div>
-                                <x-input-label for="nim" value="NIM" />
-                                <x-text-input id="nim" name="nim" type="text" class="mt-1 block w-full" placeholder="220101001" required />
+                                <x-input-label for="nomor_induk" value="No. Induk" />
+                                <x-text-input id="nomor_induk" name="nomor_induk" type="text" class="mt-1 block w-full" placeholder="220101001" required />
                             </div>
 
                             <div>
@@ -333,8 +333,8 @@
 
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                             <div>
-                                <x-input-label for="edit_nim" value="NIM" />
-                                <x-text-input id="edit_nim" name="nim" x-model="editMember ? editMember.nim : ''" type="text" class="mt-1 block w-full" required />
+                                <x-input-label for="edit_nomor_induk" value="No. Induk" />
+                                <x-text-input id="edit_nomor_induk" name="nomor_induk" x-model="editMember ? editMember.nomor_induk : ''" type="text" class="mt-1 block w-full" required />
                             </div>
 
                             <div>

@@ -1,8 +1,9 @@
 *.log
 .DS_Store
 .env
-.env.backup
-.env.production
+.env.*
+!.env.example
+!.env.docker.example
 .phpactor.json
 .phpunit.result.cache
 /.fleet
@@ -21,3 +22,11 @@
 Homestead.json
 Homestead.yaml
 Thumbs.db
+/assets
+/scripts
+/tmp
+/mockups
+/laporan
+/public/uploads/settings/*
+!/public/uploads/settings/stempel_1791339945.png
+/public/build

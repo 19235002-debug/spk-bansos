@@ -132,15 +132,19 @@
 
         <!-- Result Box Summary -->
         @if($userRank)
+            @php
+                $kuotaUtama = $sawData['kuotaUtama'] ?? 10;
+                $batasCadangan = $sawData['batasCadangan'] ?? 15;
+            @endphp
             <div
-                class="p-6 rounded-2xl border {{ $userRank['rank'] <= 10 ? 'bg-emerald-50/80 border-emerald-300 text-emerald-950' : ($userRank['rank'] <= 15 ? 'bg-amber-50/80 border-amber-300 text-amber-950' : 'bg-slate-100/80 border-slate-300 text-slate-900') }} flex flex-col md:flex-row items-center justify-between gap-4">
+                class="p-6 rounded-2xl border {{ $userRank['rank'] <= $kuotaUtama ? 'bg-emerald-50/80 border-emerald-300 text-emerald-950' : ($userRank['rank'] <= $batasCadangan ? 'bg-amber-50/80 border-amber-300 text-amber-950' : 'bg-slate-100/80 border-slate-300 text-slate-900') }} flex flex-col md:flex-row items-center justify-between gap-4">
                 <div class="space-y-1 text-center md:text-left">
                     <span
-                        class="text-[10px] uppercase tracking-wider font-extrabold px-2.5 py-0.5 rounded-full {{ $userRank['rank'] <= 10 ? 'bg-emerald-200 text-emerald-900' : ($userRank['rank'] <= 15 ? 'bg-amber-200 text-amber-900' : 'bg-slate-200 text-slate-800') }}">
+                        class="text-[10px] uppercase tracking-wider font-extrabold px-2.5 py-0.5 rounded-full {{ $userRank['rank'] <= $kuotaUtama ? 'bg-emerald-200 text-emerald-900' : ($userRank['rank'] <= $batasCadangan ? 'bg-amber-200 text-amber-900' : 'bg-slate-200 text-slate-800') }}">
                         Status Rekomendasi Bansos
                     </span>
                     <h3 class="text-xl font-black mt-1">
-                        {{ $userRank['status_kelayakan'] ?? ($userRank['rank'] <= 10 ? 'LOLOS KUOTA UTAMA' : ($userRank['rank'] <= 15 ? 'CADANGAN' : 'BELUM LAYAK')) }}
+                        {{ $userRank['status_kelayakan'] ?? ($userRank['rank'] <= $kuotaUtama ? 'LOLOS KUOTA UTAMA' : ($userRank['rank'] <= $batasCadangan ? 'CADANGAN' : 'BELUM LAYAK')) }}
                     </h3>
                     <p class="text-xs opacity-90">
                         Berdasarkan hasil perhitungan Simple Additive Weighting (SAW), Anda berada pada <strong>Peringkat

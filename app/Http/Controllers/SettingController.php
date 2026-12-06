@@ -24,6 +24,8 @@ class SettingController extends Controller
             'stempel_rt' => Setting::get('stempel_rt'),
             'contact_email' => Setting::get('contact_email', 'admin@jelambar-rt011.id'),
             'contact_phone' => Setting::get('contact_phone', '0812-3456-7890'),
+            'kuota_utama' => (int) Setting::get('kuota_utama', 10),
+            'kuota_cadangan' => (int) Setting::get('kuota_cadangan', 5),
         ];
 
         return view('settings.index', compact('settings'));
@@ -42,13 +44,15 @@ class SettingController extends Controller
             'footer_text' => 'nullable|string|max:500',
             'contact_email' => 'nullable|email|max:255',
             'contact_phone' => 'nullable|string|max:50',
+            'kuota_utama' => 'required|integer|min:1|max:500',
+            'kuota_cadangan' => 'required|integer|min:0|max:500',
             'favicon' => 'nullable|image|mimes:ico,png,jpg,jpeg,svg|max:2048',
             'app_logo' => 'nullable|image|mimes:png,jpg,jpeg,svg|max:2048',
             'stempel_rt' => 'nullable|image|mimes:png,jpg,jpeg,svg|max:2048',
         ]);
 
         // Text settings update
-        $textFields = ['app_name', 'app_tagline', 'institution_name', 'address', 'footer_text', 'contact_email', 'contact_phone'];
+        $textFields = ['app_name', 'app_tagline', 'institution_name', 'address', 'footer_text', 'contact_email', 'contact_phone', 'kuota_utama', 'kuota_cadangan'];
         foreach ($textFields as $field) {
             if ($request->has($field)) {
                 Setting::set($field, $request->input($field));
@@ -121,6 +125,8 @@ class SettingController extends Controller
         Setting::set('footer_text', 'SPK Bansos RT 011 / RW 04 Jelambar • Developed with Laravel & Tailwind');
         Setting::set('contact_email', 'admin@jelambar-rt011.id');
         Setting::set('contact_phone', '0812-3456-7890');
+        Setting::set('kuota_utama', '10');
+        Setting::set('kuota_cadangan', '5');
 
         return redirect()->route('settings.index')->with('success', 'Pengaturan sistem berhasil dikembalikan ke standar awal.');
     }

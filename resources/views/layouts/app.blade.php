@@ -36,9 +36,9 @@
                  x-transition:leave="transition-opacity ease-linear duration-300"
                  x-transition:leave-start="opacity-100"
                  x-transition:leave-end="opacity-0"
-                 class="fixed inset-0 bg-slate-900/80 backdrop-blur-xs z-50 md:hidden"
+                 class="fixed inset-0 bg-slate-900/80  z-50 md:hidden"
                  @click="sidebarOpen = false"
-                 style="display: none;"></div>
+                 x-cloak></div>
 
             <!-- Mobile Sidebar Panel -->
             <div x-show="sidebarOpen"
@@ -49,7 +49,7 @@
                  x-transition:leave-start="translate-x-0"
                  x-transition:leave-end="-translate-x-full"
                  class="fixed inset-y-0 left-0 w-64 bg-slate-900 z-50 md:hidden flex flex-col shadow-2xl"
-                 style="display: none;">
+                 x-cloak>
                 @include('layouts.sidebar')
             </div>
 

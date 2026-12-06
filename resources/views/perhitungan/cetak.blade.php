@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Laporan Hasil Seleksi Bansos - {{ setting('app_name', 'SPK SAW') }}</title>
+    <title>Rekapitulasi_Bansos_RT011_{{ date('Y-m-d') }} - {{ setting('app_name', 'SPK SAW') }}</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
         @media print {
@@ -171,12 +171,16 @@
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-slate-200">
+                        @php
+                            $kuotaUtama = $sawData['kuotaUtama'] ?? 10;
+                            $batasCadangan = $sawData['batasCadangan'] ?? 15;
+                        @endphp
                         @foreach($sawData['ranking'] as $item)
                             <tr
-                                class="{{ $item['rank'] <= 10 ? 'bg-emerald-50/50' : ($item['rank'] <= 15 ? 'bg-amber-50/30' : '') }}">
+                                class="{{ $item['rank'] <= $kuotaUtama ? 'bg-emerald-50/50' : ($item['rank'] <= $batasCadangan ? 'bg-amber-50/30' : '') }}">
                                 <td class="p-2.5 text-center font-bold border-r border-slate-300">
                                     <span
-                                        class="inline-flex items-center justify-center w-6 h-6 rounded-full {{ $item['rank'] <= 10 ? 'bg-emerald-600 text-white' : ($item['rank'] <= 15 ? 'bg-amber-500 text-white' : 'bg-slate-200 text-slate-700') }} text-xs font-black">
+                                        class="inline-flex items-center justify-center w-6 h-6 rounded-full {{ $item['rank'] <= $kuotaUtama ? 'bg-emerald-600 text-white' : ($item['rank'] <= $batasCadangan ? 'bg-amber-500 text-white' : 'bg-slate-200 text-slate-700') }} text-xs font-black">
                                         {{ $item['rank'] }}
                                     </span>
                                 </td>
@@ -187,25 +191,25 @@
                                     {{ $item['no_kk'] ?? '-' }}
                                 </td>
                                 <td class="p-2.5 font-mono font-bold border-r border-slate-300 text-slate-900">
-                                    {{ $item['nik'] ?? $item['nim'] ?? '-' }}
+                                    {{ $item['nik'] ?? '-' }}
                                 </td>
                                 <td class="p-2.5 border-r border-slate-300 font-bold text-slate-900">
                                     {{ $item['nama'] ?? $item['nama_warga'] ?? '-' }}
                                 </td>
                                 <td class="p-2.5 border-r border-slate-300 text-slate-600">
-                                    {{ $item['rt_rw'] ?? $item['prodi'] ?? '-' }}
+                                    {{ $item['rt_rw'] ?? '-' }}
                                 </td>
                                 <td
                                     class="p-2.5 text-center font-mono font-bold text-indigo-700 border-r border-slate-300 text-xs">
                                     {{ number_format($item['score'], 6) }}
                                 </td>
                                 <td class="p-2.5 text-center font-bold text-xs">
-                                    @if($item['rank'] <= 10)
+                                    @if($item['rank'] <= $kuotaUtama)
                                         <span
                                             class="px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 text-[10px] font-extrabold uppercase border border-emerald-300">
                                             {{ $item['status_kelayakan'] ?? 'LOLOS KUOTA UTAMA' }}
                                         </span>
-                                    @elseif($item['rank'] <= 15)
+                                    @elseif($item['rank'] <= $batasCadangan)
                                         <span
                                             class="px-2 py-0.5 rounded-md bg-amber-100 text-amber-900 text-[10px] font-bold uppercase border border-amber-300">
                                             {{ $item['status_kelayakan'] ?? 'CADANGAN' }}

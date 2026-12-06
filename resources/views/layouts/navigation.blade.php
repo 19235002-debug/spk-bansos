@@ -1,5 +1,5 @@
 <!-- Modern Premium Header Navbar -->
-<header class="h-16 bg-white/90 backdrop-blur-md border-b border-slate-200/80 sticky top-0 z-40 flex items-center justify-between px-4 sm:px-6 shadow-xs">
+<header class="h-16 bg-white/90  border-b border-slate-200/80 sticky top-0 z-40 flex items-center justify-between px-4 sm:px-6 shadow-xs">
     <!-- Left Section: Mobile Menu Toggle & System Title -->
     <div class="flex items-center gap-3 sm:gap-4">
         <!-- Mobile Sidebar Toggle -->
@@ -27,11 +27,11 @@
     <!-- Right Section: User Profile Card & Dropdown -->
     <div class="flex items-center gap-3">
         <!-- User Dropdown Menu (Modern & Premium Design) -->
-        <x-dropdown align="right" width="64" contentClasses="p-2 bg-white/95 backdrop-blur-md rounded-2xl border border-slate-200/90 shadow-2xl shadow-indigo-950/15">
+        <x-dropdown align="right" width="64" contentClasses="p-2 bg-white/95  rounded-2xl border border-slate-200/90 shadow-2xl shadow-indigo-950/15">
             <x-slot name="trigger">
                 <button class="group flex items-center gap-2.5 p-1.5 pr-3 rounded-2xl border border-slate-200/80 bg-white hover:border-indigo-300 hover:shadow-md hover:shadow-indigo-500/10 transition-all duration-200 focus:outline-none">
                     <!-- Avatar with Gradient & Shadow -->
-                    <div class="w-8 h-8 rounded-xl bg-gradient-to-tr from-indigo-600 via-indigo-500 to-violet-600 text-white flex items-center justify-center font-extrabold text-xs shadow-md shadow-indigo-500/25 group-hover:scale-105 transition-transform duration-200">
+                    <div class="w-8 h-8 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-extrabold text-xs shadow-md shadow-indigo-500/25 group-hover:scale-105 transition-transform duration-200">
                         {{ mb_substr(Auth::user()->name, 0, 1) }}
                     </div>
 
@@ -53,9 +53,9 @@
 
             <x-slot name="content">
                 <!-- User Profile Summary Header Card -->
-                <div class="p-3 bg-gradient-to-br from-slate-50 to-indigo-50/50 rounded-xl border border-slate-100 flex items-start gap-3 mb-1.5">
+                <div class="p-3 bg-slate-50 rounded-xl border border-slate-100 flex items-start gap-3 mb-1.5">
                     <div class="relative shrink-0">
-                        <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-indigo-600 via-indigo-500 to-violet-600 text-white flex items-center justify-center font-black text-xs shadow-md shadow-indigo-500/25">
+                        <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-black text-xs shadow-md shadow-indigo-500/25">
                             {{ mb_substr(Auth::user()->name, 0, 1) }}
                         </div>
                         <span class="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 bg-emerald-500 border-2 border-white rounded-full"></span>

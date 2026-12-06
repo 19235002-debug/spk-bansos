@@ -28,7 +28,7 @@ PROJECT_DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" &> /dev/null && pwd )"
 cd "$PROJECT_DIR" || exit 1
 
 echo -e "${BLUE}======================================================${NC}"
-echo -e "${BLUE}        🚀 MEMULAI PROSES DEPLOYMENT SPK BANSOS       ${NC}"
+echo -e "${BLUE}        MEMULAI PROSES DEPLOYMENT SPK BANSOS       ${NC}"
 echo -e "${BLUE}======================================================${NC}"
 echo -e "Lokasi Proyek: ${YELLOW}$PROJECT_DIR${NC}\n"
 
@@ -54,6 +54,13 @@ else
     echo -e "${YELLOW}Perhatian: Composer tidak ditemukan di PATH, melewati composer install...${NC}"
 fi
 
+# 3b. Build aset frontend (public/build tidak di-commit)
+if command -v npm &> /dev/null; then
+    npm ci && npm run build
+else
+    echo -e "${YELLOW}Perhatian: npm tidak ditemukan, aset belum di-build!${NC}"
+fi
+
 # 4. Menjalankan migrasi database
 echo -e "\n${YELLOW}[4/6] Menjalankan migrasi database (jika ada)...${NC}"
 php artisan migrate --force
@@ -73,5 +80,5 @@ chmod -R 775 storage bootstrap/cache 2>/dev/null || true
 php artisan up
 
 echo -e "\n${GREEN}======================================================${NC}"
-echo -e "${GREEN}   ✅ DEPLOYMENT SELESAI! WEBSITE SUDAH SIAP AKTIF    ${NC}"
+echo -e "${GREEN}   DEPLOYMENT SELESAI! WEBSITE SUDAH SIAP AKTIF    ${NC}"
 echo -e "${GREEN}======================================================${NC}\n"

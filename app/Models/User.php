@@ -30,14 +30,9 @@ class User extends Authenticatable
         return $this->role === 'admin';
     }
 
-    public function isMahasiswa(): bool
-    {
-        return $this->role === 'mahasiswa' || $this->role === 'warga';
-    }
-
     public function isWarga(): bool
     {
-        return $this->role === 'warga' || $this->role === 'mahasiswa';
+        return $this->role === 'warga';
     }
 
     public function alternatif()

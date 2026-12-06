@@ -11,7 +11,7 @@ class TeamMember extends Model
 
     protected $fillable = [
         'nama',
-        'nim',
+        'nomor_induk',
         'peran',
         'email',
         'tugas',
@@ -27,6 +27,7 @@ class TeamMember extends Model
     public function getBadgeClassAttribute(): string
     {
         $role = strtolower($this->peran);
+
         return match (true) {
             str_contains($role, 'manager') || str_contains($role, 'pm') => 'bg-amber-100 text-amber-800 border-amber-300',
             str_contains($role, 'analyst') || str_contains($role, 'analis') => 'bg-indigo-100 text-indigo-800 border-indigo-300',

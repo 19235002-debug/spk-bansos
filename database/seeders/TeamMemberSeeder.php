@@ -17,7 +17,7 @@ class TeamMemberSeeder extends Seeder
         $teamMembers = [
             [
                 'nama' => 'Guntur Arya Suta',
-                'nim' => '19235002',
+                'nomor_induk' => '19235002',
                 'peran' => 'Project Manager & Lead Developer',
                 'email' => '19235002@bsi.ac.id',
                 'tugas' => 'Bertanggung jawab mengelola perancangan sistem, alur kerja tim, dan mengimplementasikan aplikasi SPK Bansos berbasis Laravel & metode SAW.',
@@ -27,7 +27,7 @@ class TeamMemberSeeder extends Seeder
             ],
             [
                 'nama' => 'Hafiz Rahmad Putra',
-                'nim' => '19235159',
+                'nomor_induk' => '19235159',
                 'peran' => 'System Analyst & Database Designer',
                 'email' => '19235159@bsi.ac.id',
                 'tugas' => 'Menganalisis kebutuhan kriteria bansos, alur bisnis kependudukan, serta merancang skema basis data dan ERD/LRS.',
@@ -37,7 +37,7 @@ class TeamMemberSeeder extends Seeder
             ],
             [
                 'nama' => 'Windy Naila Azahra',
-                'nim' => '19235139',
+                'nomor_induk' => '19235139',
                 'peran' => 'Tester / Quality Assurance',
                 'email' => '19235139@gmail.com',
                 'tugas' => 'Menguji seluruh fungsionalitas sistem, validasi skoring kriteria, dan presisi hasil perangkingan metode SAW.',
@@ -47,7 +47,7 @@ class TeamMemberSeeder extends Seeder
             ],
             [
                 'nama' => 'Danii Izzuddin',
-                'nim' => '19235131',
+                'nomor_induk' => '19235131',
                 'peran' => 'Documentation & Support',
                 'email' => '19235131@bsi.ac.id',
                 'tugas' => 'Menyusun dokumentasi sistem, panduan penggunaan untuk admin dan warga, serta mendukung operasional implementasi.',
@@ -59,7 +59,7 @@ class TeamMemberSeeder extends Seeder
 
         foreach ($teamMembers as $tm) {
             TeamMember::updateOrCreate(
-                ['nim' => $tm['nim']],
+                ['nomor_induk' => $tm['nomor_induk']],
                 $tm
             );
         }

@@ -27,7 +27,7 @@ class TeamController extends Controller
     {
         $request->validate([
             'nama' => 'required|string|max:255',
-            'nim' => 'required|string|max:50',
+            'nomor_induk' => 'required|string|max:50',
             'peran' => 'required|string|max:100',
             'email' => 'nullable|email|max:255',
             'tugas' => 'nullable|string',
@@ -38,7 +38,7 @@ class TeamController extends Controller
 
         TeamMember::create([
             'nama' => $request->nama,
-            'nim' => $request->nim,
+            'nomor_induk' => $request->nomor_induk,
             'peran' => $request->peran,
             'email' => $request->email,
             'tugas' => $request->tugas,
@@ -54,7 +54,7 @@ class TeamController extends Controller
     {
         $request->validate([
             'nama' => 'required|string|max:255',
-            'nim' => 'required|string|max:50',
+            'nomor_induk' => 'required|string|max:50',
             'peran' => 'required|string|max:100',
             'email' => 'nullable|email|max:255',
             'tugas' => 'nullable|string',
@@ -65,7 +65,7 @@ class TeamController extends Controller
 
         $team->update([
             'nama' => $request->nama,
-            'nim' => $request->nim,
+            'nomor_induk' => $request->nomor_induk,
             'peran' => $request->peran,
             'email' => $request->email,
             'tugas' => $request->tugas,

@@ -29,7 +29,7 @@ $widthClass = match ($width) {
             x-transition:leave-start="opacity-100 translate-y-0 scale-100"
             x-transition:leave-end="opacity-0 translate-y-1 scale-95"
             class="absolute z-50 mt-2 {{ $widthClass }} {{ $alignmentClasses }}"
-            style="display: none;"
+            x-cloak
             @click="open = false">
         <div class="rounded-2xl {{ $contentClasses }}">
             {{ $content }}
