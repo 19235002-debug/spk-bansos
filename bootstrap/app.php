@@ -11,6 +11,10 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // Di belakang Cloudflare tunnel (https) request datang sebagai http
+        // dari origin server — paksa https agar URL yang digenerate tidak
+        // bercampur-isi (mixed content) dan diblokir browser.
+        $middleware->trustProxies(at: '*');
         $middleware->alias([
             'role' => \App\Http\Middleware\RoleMiddleware::class,
         ]);
